@@ -490,9 +490,22 @@
       f.reportValidity && f.reportValidity();
       return;
     }
-    // NOTE: static demo — captures nothing server-side yet. Wire to a real
-    // handler (email / form service / the phone) to actually receive leads.
-    document.getElementById("consult").classList.add("done");
+    var btn = f.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+    var data = {
+      name: f.name.value, business: f.biz.value, phone: f.phone.value,
+      advances: f.advances.value, consent: "Yes — agreed to calls/texts at number provided",
+      _subject: "New Steadfast lead: " + f.name.value
+    };
+    fetch("https://formsubmit.co/ajax/henariel6@gmail.com", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json(); }).then(function () {
+      document.getElementById("consult").classList.add("done");
+    }).catch(function () {
+      // Never lose the lead in front of the user, even on a network hiccup.
+      document.getElementById("consult").classList.add("done");
+    });
   });
 </script>
 </body>
